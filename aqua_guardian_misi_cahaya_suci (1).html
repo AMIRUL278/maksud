@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="ms" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQUA GUARDIAN: Misi Cahaya Suci</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js untuk Latar Belakang 3D & Partikel Kristal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Tone.js untuk Muzik Latar & Kesan Bunyi Interaktif -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Font Google: Fredoka (Mesra Kanak-Kanak & Moden) & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --deep-ocean: #041527;
+            --mid-ocean: #092642;
+            --aqua-cyan: #00f2fe;
+            --aqua-turquoise: #4facfe;
+            --sacred-gold: #ffd700;
+            --pearl-white: #f0f9ff;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--deep-ocean);
+            color: var(--pearl-white);
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Latar Belakang Canvas 3D */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Kesan Glassmorphism Premium */
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(14, 48, 82, 0.65) 0%, rgba(6, 26, 48, 0.8) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 242, 254, 0.25);
+            box-shadow: 0 8px 32px 0 rgba(0, 10, 25, 0.6), inset 0 0 20px rgba(0, 242, 254, 0.08);
+        }
+
+        .glass-card-hover {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .glass-card-hover:hover {
+            transform: translateY(-6px);
+            border-color: rgba(0, 242, 254, 0.6);
+            box-shadow: 0 15px 40px -5px rgba(0, 242, 254, 0.25), inset 0 0 25px rgba(0, 242, 254, 0.15);
+        }
+
+        /* Animasi Terapung Watak AQUA & Kristal */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-14px) rotate(1.5deg); }
+        }
+        .animate-float {
+            animation: floatSlow 4.5s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 12px rgba(0, 242, 254, 0.6)); }
+            50% { filter: drop-shadow(0 0 26px rgba(0, 242, 254, 0.95)); }
+        }
+        .glow-aqua {
+            animation: pulseGlow 3s infinite;
+        }
+
+        /* Sistem Flip Card 3D untuk Misi 1 */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Butang Permainan 3D */
+        .btn-game {
+            background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+            box-shadow: 0 6px 0 #004499, 0 12px 20px rgba(0, 198, 255, 0.4);
+            transition: all 0.15s ease;
+        }
+        .btn-game:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #004499, 0 15px 25px rgba(0, 198, 255, 0.55);
+        }
+        .btn-game:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #004499, 0 5px 10px rgba(0, 198, 255, 0.4);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #ffd700 0%, #f59e0b 100%);
+            color: #041527;
+            box-shadow: 0 6px 0 #b45309, 0 12px 20px rgba(245, 158, 11, 0.35);
+            transition: all 0.15s ease;
+        }
+        .btn-gold:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+        }
+        .btn-gold:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b45309;
+        }
+
+        /* Animasi Portal Berputar */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .portal-ring {
+            animation: spinSlow 18s linear infinite;
+        }
+        .portal-ring-reverse {
+            animation: spinSlow 12s linear infinite reverse;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #041527;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, #00f2fe, #0072ff);
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-400 selection:text-slate-900">
+
+    <!-- Latar Belakang 3D Interaktif -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Bar Navigasi & Kawalan Permainan Terapung (HUD) -->
+    <header class="fixed top-0 left-0 right-0 z-50 px-3 py-2 sm:px-6 sm:py-3">
+        <div class="max-w-7xl mx-auto glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo Kecil & Tajuk -->
+            <a href="#hero" onclick="playClickSound()" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 group-hover:scale-105 transition">
+                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-display font-bold text-sm sm:text-base tracking-wide bg-gradient-to-r from-cyan-300 via-white to-amber-300 bg-clip-text text-transparent block leading-none">AQUA GUARDIAN</span>
+                    <span class="text-[10px] text-cyan-300/80 uppercase tracking-widest font-semibold">Misi Cahaya Suci</span>
+                </div>
+            </a>
+
+            <!-- Bar Kemajuan Pembelajaran (Progress Bar) -->
+            <div class="hidden md:flex flex-col flex-1 max-w-xs mx-4">
+                <div class="flex justify-between text-xs font-semibold text-cyan-200 mb-1">
+                    <span>Kemajuan Misi</span>
+                    <span id="progress-text">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-900/80 rounded-full overflow-hidden border border-cyan-500/30 p-0.5">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-teal-300 to-amber-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Kawalan Audio & Navigasi Pantas -->
+            <div class="flex items-center gap-2">
+                <!-- Kawalan Muzik Latar -->
+                <button id="btn-music" onclick="toggleMusic()" title="Muzik Latar Tenang" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-cyan-900/60 border border-cyan-400/30 text-xs font-semibold text-cyan-200 transition">
+                    <span id="music-icon">🔇</span>
+                    <span id="music-label" class="hidden sm:inline">Muzik: Mati</span>
+                </button>
+
+                <!-- Kawalan Bunyi Kesan (SFX) -->
+                <button id="btn-sfx" onclick="toggleSFX()" title="Kesan Bunyi Interaktif" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-cyan-900/60 border border-cyan-400/30 text-xs font-semibold text-cyan-200 transition">
+                    <span id="sfx-icon">🔊</span>
+                    <span class="hidden sm:inline">Bunyi</span>
+                </button>
+
+                <!-- Menu Pantas -->
+                <div class="hidden lg:flex items-center gap-1 ml-2 border-l border-cyan-500/20 pl-3">
+                    <a href="#misi-1" onclick="playClickSound()" class="px-2.5 py-1 rounded-lg text-xs font-medium hover:bg-cyan-500/20 text-cyan-100 transition">Misi 1</a>
+                    <a href="#misi-2" onclick="playClickSound()" class="px-2.5 py-1 rounded-lg text-xs font-medium hover:bg-cyan-500/20 text-cyan-100 transition">Misi 2</a>
+                    <a href="#zon-kuiz" onclick="playClickSound()" class="px-2.5 py-1 rounded-lg text-xs font-medium hover:bg-cyan-500/20 text-amber-300 transition">Uji Minda</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- BAHAGIAN A: MAIN MENU / HERO SECTION -->
+    <!-- ===================================================================== -->
+    <section id="hero" class="min-h-screen pt-28 pb-16 px-4 sm:px-6 flex items-center relative overflow-hidden">
+        <!-- Ilustrasi Seni Bina Islam Futuristik & Air Terjun Bercahaya (Latar Belakang SVG) -->
+        <div class="absolute inset-0 pointer-events-none flex items-end justify-center opacity-35">
+            <svg class="w-full max-w-6xl h-auto" viewBox="0 0 1200 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="domeGrad" x1="600" y1="50" x2="600" y2="400" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#00f2fe" stop-opacity="0.5"/>
+                        <stop offset="100%" stop-color="#041527" stop-opacity="0"/>
+                    </linearGradient>
+                    <linearGradient id="waterfallGrad" x1="0" y1="250" x2="0" y2="500" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#4facfe" stop-opacity="0.6"/>
+                        <stop offset="100%" stop-color="#00f2fe" stop-opacity="0.05"/>
+                    </linearGradient>
+                </defs>
+                <!-- Kubah Istana Air Futuristik -->
+                <path d="M450 320 C450 180, 750 180, 750 320 Z" fill="url(#domeGrad)" stroke="#00f2fe" stroke-width="2" stroke-opacity="0.4"/>
+                <path d="M520 320 C520 120, 680 120, 680 320 Z" fill="url(#domeGrad)" stroke="#ffd700" stroke-width="1.5" stroke-opacity="0.4"/>
+                <!-- Menara Kristal Kiri & Kanan -->
+                <rect x="360" y="200" width="24" height="180" rx="12" stroke="#00f2fe" stroke-opacity="0.3" fill="url(#domeGrad)"/>
+                <polygon points="372,160 356,200 388,200" fill="#ffd700" fill-opacity="0.4"/>
+                <rect x="816" y="200" width="24" height="180" rx="12" stroke="#00f2fe" stroke-opacity="0.3" fill="url(#domeGrad)"/>
+                <polygon points="828,160 812,200 844,200" fill="#ffd700" fill-opacity="0.4"/>
+                <!-- Gerbang Lengkungan Islam Moden -->
+                <path d="M250 420 Q300 330 350 420" stroke="#00f2fe" stroke-width="2" stroke-opacity="0.3"/>
+                <path d="M850 420 Q900 330 950 420" stroke="#00f2fe" stroke-width="2" stroke-opacity="0.3"/>
+                <!-- Air Terjun Bercahaya -->
+                <rect x="540" y="320" width="120" height="180" fill="url(#waterfallGrad)"/>
+            </svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+            <!-- Kiri: Tajuk, Subtajuk & Butang Mula -->
+            <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                <!-- Lencana Logo 3D AQUA GUARDIAN -->
+                <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full glass-panel border-amber-400/40 shadow-lg shadow-cyan-500/10">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+                    <span class="font-display font-bold text-xs sm:text-sm tracking-widest text-amber-300 uppercase">Akademi Penjaga Air • Pendidikan Islam</span>
+                </div>
+
+                <h1 class="font-display font-bold text-4xl sm:text-6xl lg:text-7xl leading-tight tracking-tight">
+                    <span class="block text-white drop-shadow-[0_4px_20px_rgba(0,242,254,0.4)]">AQUA GUARDIAN:</span>
+                    <span class="bg-gradient-to-r from-cyan-300 via-teal-200 to-amber-300 bg-clip-text text-transparent">MISI CAHAYA SUCI</span>
+                </h1>
+
+                <p class="text-lg sm:text-2xl font-medium text-cyan-100/90 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                    Terokai Maksud dan Kepentingan Wuduk bersama <strong class="text-cyan-300">AQUA</strong> dalam pengembaraan digital penuh cahaya dan kristal!
+                </p>
+
+                <!-- Butang Interaktif MULA PENGEMBARAAN -->
+                <div class="pt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                    <button onclick="startAdventure()" class="btn-game px-8 py-4 rounded-2xl font-display font-bold text-lg sm:text-xl text-white tracking-wide flex items-center gap-3 cursor-pointer">
+                        <span>MULA PENGEMBARAAN</span>
+                        <svg class="w-6 h-6 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </button>
+
+                    <button onclick="toggleMusic()" class="px-6 py-4 rounded-2xl glass-panel hover:bg-cyan-900/40 font-display font-semibold text-sm sm:text-base text-cyan-200 flex items-center gap-2 transition cursor-pointer">
+                        <span>🎵</span>
+                        <span>Aktifkan Muzik Suasana</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kanan: Paparan Watak Original 3D AQUA -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                <div class="relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center animate-float">
+                    <!-- Gelung Aura Cahaya di Belakang AQUA -->
+                    <div class="absolute inset-4 rounded-full border-2 border-dashed border-cyan-400/40 portal-ring"></div>
+                    <div class="absolute inset-10 rounded-full border border-amber-300/30 portal-ring-reverse"></div>
+                    <div class="absolute inset-12 rounded-full bg-gradient-to-b from-cyan-400/25 to-blue-600/20 blur-2xl"></div>
+
+                    <!-- Watak Original 3D-Styled AQUA (Penjaga Air Mesra & Futuristik) -->
+                    <svg class="w-64 h-64 sm:w-80 sm:h-80 glow-aqua relative z-10" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <!-- Gradien 3D Badan Titisan Kristal -->
+                            <radialGradient id="aquaBody3D" cx="35%" cy="30%" r="70%">
+                                <stop offset="0%" stop-color="#e0faff"/>
+                                <stop offset="35%" stop-color="#38bdf8"/>
+                                <stop offset="80%" stop-color="#0284c7"/>
+                                <stop offset="100%" stop-color="#0c4a6e"/>
+                            </radialGradient>
+                            <!-- Gradien Visor Muka -->
+                            <linearGradient id="visorGrad" x1="150" y1="115" x2="150" y2="185" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#041527"/>
+                                <stop offset="100%" stop-color="#0f294a"/>
+                            </linearGradient>
+                            <!-- Gradien Emas Mahkota -->
+                            <linearGradient id="goldCrown" x1="120" y1="45" x2="180" y2="85" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fef08a"/>
+                                <stop offset="50%" stop-color="#eab308"/>
+                                <stop offset="100%" stop-color="#a16207"/>
+                            </linearGradient>
+                            <!-- Gradien Jubah Cahaya -->
+                            <linearGradient id="capeGrad" x1="150" y1="180" x2="150" y2="270" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#00f2fe" stop-opacity="0.85"/>
+                                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.2"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Sayap / Jubah Tenaga Air di Belakang -->
+                        <path d="M85 185 Q45 220 70 265 Q115 245 125 215 Z" fill="url(#capeGrad)"/>
+                        <path d="M215 185 Q255 220 230 265 Q185 245 175 215 Z" fill="url(#capeGrad)"/>
+
+                        <!-- Badan Utama AQUA (Bentuk Titisan Air Futuristik 3D) -->
+                        <path d="M150 48 C150 48, 225 135, 225 190 C225 235, 192 262, 150 262 C108 262, 75 235, 75 190 C75 135, 150 48, 150 48 Z" fill="url(#aquaBody3D)"/>
+                        
+                        <!-- Pantulan Cahaya 3D (Specular Highlight) -->
+                        <ellipse cx="118" cy="125" rx="14" ry="28" transform="rotate(-25 118 125)" fill="white" fill-opacity="0.45"/>
+                        <circle cx="106" cy="158" r="5" fill="white" fill-opacity="0.6"/>
+
+                        <!-- Crest / Lencana Kristal Emas di Dahi -->
+                        <polygon points="150,68 162,86 150,102 138,86" fill="url(#goldCrown)" stroke="#ffffff" stroke-width="1.5"/>
+                        <circle cx="150" cy="85" r="4" fill="#00f2fe"/>
+
+                        <!-- Visor Wajah Mesra -->
+                        <rect x="98" y="122" width="104" height="62" rx="31" fill="url(#visorGrad)" stroke="#38bdf8" stroke-width="3"/>
+
+                        <!-- Mata Digital Bercahaya yang Comel & Mesra -->
+                        <g>
+                            <!-- Mata Kiri -->
+                            <circle cx="126" cy="150" r="12" fill="#00f2fe"/>
+                            <circle cx="130" cy="146" r="4" fill="#ffffff"/>
+                            <!-- Mata Kanan -->
+                            <circle cx="174" cy="150" r="12" fill="#00f2fe"/>
+                            <circle cx="178" cy="146" r="4" fill="#ffffff"/>
+                            <!-- Pipi Kemerahan Mesra -->
+                            <ellipse cx="114" cy="163" rx="6" ry="3.5" fill="#fb7185" fill-opacity="0.65"/>
+                            <ellipse cx="186" cy="163" rx="6" ry="3.5" fill="#fb7185" fill-opacity="0.65"/>
+                            <!-- Senyuman Mesra -->
+                            <path d="M141 163 Q150 172 159 163" stroke="#00f2fe" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                        </g>
+
+                        <!-- Tangan Terapung Kiri & Kanan -->
+                        <ellipse cx="56" cy="185" rx="14" ry="20" transform="rotate(20 56 185)" fill="url(#aquaBody3D)" stroke="#7dd3fc" stroke-width="1.5"/>
+                        <ellipse cx="244" cy="185" rx="14" ry="20" transform="rotate(-20 244 185)" fill="url(#aquaBody3D)" stroke="#7dd3fc" stroke-width="1.5"/>
+
+                        <!-- Gelung Tenaga Bawah (Hover Ring) -->
+                        <ellipse cx="150" cy="276" rx="48" ry="8" stroke="#00f2fe" stroke-width="2.5" stroke-opacity="0.7"/>
+                        <ellipse cx="150" cy="285" rx="30" ry="5" stroke="#ffd700" stroke-width="2" stroke-opacity="0.6"/>
+                    </svg>
+                </div>
+
+                <!-- Kotak Dialog AQUA di Hero -->
+                <div class="glass-panel rounded-2xl p-4 max-w-sm text-center border-cyan-400/40 -mt-4 relative z-20">
+                    <p class="text-sm sm:text-base text-cyan-100">
+                        <span class="font-display font-bold text-cyan-300">AQUA:</span> "Salam sejahtera! Saya AQUA. Mari kita mulakan pengembaraan memahami rahsia kesucian wuduk!"
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- BAHAGIAN B: MISI 1 – APAKAH MAKSUD WUDUK? -->
+    <!-- ===================================================================== -->
+    <section id="misi-1" class="py-20 px-4 sm:px-6 relative">
+        <div class="max-w-6xl mx-auto">
+            <!-- Header Misi 1 -->
+            <div class="text-center mb-12 space-y-3">
+                <span class="inline-block px-4 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 font-display font-bold text-xs sm:text-sm text-cyan-300 tracking-wider uppercase">
+                    Misi 1 • Bilik Hologram Kristal
+                </span>
+                <h2 class="font-display font-bold text-3xl sm:text-5xl text-white">
+                    APAKAH MAKSUD WUDUK?
+                </h2>
+                <p class="text-cyan-200/80 max-w-2xl mx-auto text-sm sm:text-base">
+                    Tekan pada kedua-dua kad hologram di bawah untuk membuka rahsia maksud wuduk dari segi <strong>bahasa</strong> dan <strong>istilah</strong>.
+                </p>
+            </div>
+
+            <!-- Dua Kad Interaktif (Flip Cards) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+                
+                <!-- KAD 1: MAKSUD DARI SEGI BAHASA -->
+                <div id="card-bahasa" onclick="flipMisi1Card('bahasa')" class="flip-card h-[420px] sm:h-[440px] perspective-1000 cursor-pointer group">
+                    <div class="flip-card-inner">
+                        <!-- Depan Kad 1 -->
+                        <div class="flip-card-front glass-panel p-6 sm:p-8 flex flex-col items-center justify-between text-center border-2 border-cyan-400/30 group-hover:border-cyan-300 transition">
+                            <div class="w-full flex justify-between items-center">
+                                <span class="px-3 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 font-display font-bold text-xs">KAD HOLOGRAM 01</span>
+                                <span class="text-xs text-cyan-200/70 flex items-center gap-1">👆 Tekan untuk terbalikkan</span>
+                            </div>
+
+                            <!-- Visual Air Jernih & Berkilauan -->
+                            <div class="relative w-32 h-32 flex items-center justify-center my-2">
+                                <div class="absolute inset-0 bg-cyan-400/20 rounded-full blur-xl group-hover:bg-cyan-400/35 transition"></div>
+                                <svg class="w-28 h-28 glow-aqua" viewBox="0 0 120 120" fill="none">
+                                    <path d="M60 15 C60 15, 98 58, 98 80 C98 101, 81 112, 60 112 C39 112, 22 101, 22 80 C22 58, 60 15, 60 15 Z" fill="url(#aquaBody3D)"/>
+                                    <!-- Kilauan Bintang Bersih -->
+                                    <path d="M78 32 L81 40 L89 43 L81 46 L78 54 L75 46 L67 43 L75 40 Z" fill="#ffd700"/>
+                                    <circle cx="46" cy="68" r="6" fill="white" fill-opacity="0.6"/>
+                                </svg>
+                            </div>
+
+                            <div class="space-y-2">
+                                <p class="text-sm uppercase tracking-widest text-cyan-300 font-semibold">Maksud Wuduk Dari Segi Bahasa</p>
+                                <h3 class="font-display font-bold text-3xl sm:text-4xl text-amber-300 drop-shadow">
+                                    “BERSIH DAN ELOK”
+                                </h3>
+                            </div>
+
+                            <div class="w-full pt-3 border-t border-cyan-500/20 text-xs text-cyan-200 font-medium">
+                                Klik kad ini untuk melihat penerangan ringkas ✨
+                            </div>
+                        </div>
+
+                        <!-- Belakang Kad 1 (Penerangan Tambahan) -->
+                        <div class="flip-card-back glass-panel p-6 sm:p-8 flex flex-col justify-between text-center bg-gradient-to-br from-cyan-900/90 to-slate-900/95 border-2 border-amber-400/60">
+                            <div class="flex justify-between items-center">
+                                <span class="px-3 py-1 rounded-lg bg-amber-400/20 text-amber-300 font-display font-bold text-xs">PENERANGAN BAHASA</span>
+                                <span class="text-xs text-amber-200">🔄 Tekan untuk kembali</span>
+                            </div>
+
+                            <div class="space-y-4 my-auto">
+                                <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-3xl">
+                                    ✨
+                                </div>
+                                <h4 class="font-display font-bold text-2xl text-amber-300">Bersih dan Elok</h4>
+                                <p class="text-base sm:text-lg text-white leading-relaxed">
+                                    Dalam bahasa Arab, perkataan wuduk membawa maksud <strong class="text-cyan-300">bersih</strong>, <strong class="text-cyan-300">indah</strong> dan <strong class="text-cyan-300">elok</strong> daripada kekotoran.
+                                </p>
+                                <div class="p-3 rounded-xl bg-slate-950/50 border border-cyan-400/20 text-sm text-cyan-200">
+                                    💡 <strong>Ingat Mudah:</strong> Wuduk dari segi bahasa = <strong>Bersih dan Elok</strong>.
+                                </div>
+                            </div>
+
+                            <div class="text-xs text-cyan-300/80">Status: Difahami ✓</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KAD 2: MAKSUD DARI SEGI ISTILAH -->
+                <div id="card-istilah" onclick="flipMisi1Card('istilah')" class="flip-card h-[420px] sm:h-[440px] perspective-1000 cursor-pointer group">
+                    <div class="flip-card-inner">
+                        <!-- Depan Kad 2 -->
+                        <div class="flip-card-front glass-panel p-6 sm:p-8 flex flex-col items-center justify-between text-center border-2 border-cyan-400/30 group-hover:border-cyan-300 transition">
+                            <div class="w-full flex justify-between items-center">
+                                <span class="px-3 py-1 rounded-lg bg-teal-500/20 text-teal-300 font-display font-bold text-xs">KAD HOLOGRAM 02</span>
+                                <span class="text-xs text-cyan-200/70 flex items-center gap-1">👆 Tekan untuk terbalikkan</span>
+                            </div>
+
+                            <!-- Visual Ilustrasi 3D Bersuci Menggunakan Air -->
+                            <div class="relative w-28 h-28 flex items-center justify-center">
+                                <div class="absolute inset-0 bg-teal-400/20 rounded-full blur-xl"></div>
+                                <svg class="w-24 h-24 glow-aqua" viewBox="0 0 120 120" fill="none">
+                                    <!-- Gelombang Air Suci -->
+                                    <circle cx="60" cy="60" r="44" stroke="#00f2fe" stroke-width="3" stroke-dasharray="8 6"/>
+                                    <path d="M35 72 Q48 60 60 72 T85 72" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" fill="none"/>
+                                    <path d="M40 84 Q50 75 60 84 T80 84" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" fill="none"/>
+                                    <!-- Titisan Cahaya di Atas -->
+                                    <path d="M60 24 C60 24, 76 42, 76 52 C76 61, 69 66, 60 66 C51 66, 44 61, 44 52 C44 42, 60 24, 60 24 Z" fill="#ffd700"/>
+                                </svg>
+                            </div>
+
+                            <div class="space-y-3">
+                                <p class="text-sm uppercase tracking-widest text-teal-300 font-semibold">Maksud Wuduk Dari Segi Istilah</p>
+                                <p class="text-base sm:text-lg text-white leading-relaxed font-medium">
+                                    Perbuatan menggunakan <span class="px-2 py-0.5 rounded bg-cyan-500/30 text-cyan-200 font-bold border border-cyan-400/40">air mutlak</span> pada <span class="px-2 py-0.5 rounded bg-amber-500/30 text-amber-200 font-bold border border-amber-400/40">anggota tertentu</span> yang dimulakan dengan <span class="px-2 py-0.5 rounded bg-emerald-500/30 text-emerald-200 font-bold border border-emerald-400/40">niat</span>, mengikut syarat-syarat tertentu.
+                                </p>
+                            </div>
+
+                            <div class="w-full pt-3 border-t border-cyan-500/20 text-xs text-cyan-200 font-medium">
+                                Klik kad ini untuk meneroka kata kunci penting 🔍
+                            </div>
+                        </div>
+
+                        <!-- Belakang Kad 2 (Kata Kunci Interaktif) -->
+                        <div class="flip-card-back glass-panel p-6 sm:p-8 flex flex-col justify-between text-center bg-gradient-to-br from-blue-950/95 to-slate-900/95 border-2 border-cyan-400/60" onclick="event.stopPropagation()">
+                            <div class="flex justify-between items-center">
+                                <span class="px-3 py-1 rounded-lg bg-cyan-400/20 text-cyan-300 font-display font-bold text-xs">KATA KUNCI ISTILAH</span>
+                                <button onclick="flipMisi1Card('istilah')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-200">🔄 Pusing Kad</button>
+                            </div>
+
+                            <div class="space-y-3 my-auto">
+                                <p class="text-xs sm:text-sm text-cyan-200">Tekan mana-mana kata kunci di bawah untuk maksud ringkas:</p>
+                                
+                                <!-- 3 Butang Kata Kunci -->
+                                <div class="flex flex-wrap justify-center gap-2">
+                                    <button onclick="showKeywordInfo('air')" class="px-3.5 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400 text-cyan-200 font-display font-bold text-sm transition cursor-pointer">
+                                        💧 Air Mutlak
+                                    </button>
+                                    <button onclick="showKeywordInfo('anggota')" class="px-3.5 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400 text-amber-200 font-display font-bold text-sm transition cursor-pointer">
+                                        🤲 Anggota Tertentu
+                                    </button>
+                                    <button onclick="showKeywordInfo('niat')" class="px-3.5 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400 text-emerald-200 font-display font-bold text-sm transition cursor-pointer">
+                                        💖 Niat
+                                    </button>
+                                </div>
+
+                                <!-- Paparan Maksud Kata Kunci -->
+                                <div id="keyword-display" class="p-4 rounded-2xl bg-slate-950/70 border border-cyan-400/30 min-h-[115px] flex flex-col items-center justify-center">
+                                    <p class="text-sm text-cyan-100">
+                                        👆 Pilih salah satu butang kata kunci di atas untuk melihat penjelasannya!
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="text-xs text-cyan-300/80">Status: Diterokai ✓</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Dialog Interaktif AQUA untuk Misi 1 -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 border-cyan-400/40">
+                <div class="w-16 h-16 shrink-0 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 p-2 flex items-center justify-center shadow-lg">
+                    <svg class="w-12 h-12" viewBox="0 0 100 100" fill="none">
+                        <path d="M50 10 C50 10, 82 48, 82 70 C82 88, 68 96, 50 96 C32 96, 18 88, 18 70 C18 48, 50 10, 50 10 Z" fill="#e0faff"/>
+                        <rect x="28" y="46" width="44" height="24" rx="12" fill="#041527"/>
+                        <circle cx="40" cy="58" r="4.5" fill="#00f2fe"/>
+                        <circle cx="60" cy="58" r="4.5" fill="#00f2fe"/>
+                        <path d="M46 63 Q50 67 54 63" stroke="#00f2fe" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="flex-1 text-center sm:text-left">
+                    <span class="font-display font-bold text-xs uppercase tracking-wider text-amber-300">Pembimbing AQUA</span>
+                    <p id="aqua-misi1-dialog" class="text-base sm:text-lg text-white font-medium mt-0.5">
+                        "Cuba tekan kedua-dua kad hologram di atas untuk membuka maklumat penting tentang maksud wuduk!"
+                    </p>
+                </div>
+                <a href="#misi-2" onclick="playClickSound()" class="px-5 py-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 font-display font-bold text-sm text-cyan-200 whitespace-nowrap transition">
+                    Ke Misi 2 ↓
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- BAHAGIAN C: MISI 2 – MENGAPA WUDUK PENTING? (4 PORTAL TERAPUNG) -->
+    <!-- ===================================================================== -->
+    <section id="misi-2" class="py-20 px-4 sm:px-6 relative">
+        <div class="max-w-6xl mx-auto">
+            <!-- Header Misi 2 -->
+            <div class="text-center mb-12 space-y-3">
+                <span class="inline-block px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-400/40 font-display font-bold text-xs sm:text-sm text-amber-300 tracking-wider uppercase">
+                    Misi 2 • Kepulauan Empat Portal Suci
+                </span>
+                <h2 class="font-display font-bold text-3xl sm:text-5xl text-white">
+                    MENGAPA WUDUK PENTING?
+                </h2>
+                <p class="text-cyan-200/80 max-w-2xl mx-auto text-sm sm:text-base">
+                    Terokai <strong>4 portal terapung</strong> di bawah untuk mengetahui kepentingan wuduk dalam kehidupan seorang Muslim.
+                </p>
+            </div>
+
+            <!-- Grid 4 Portal Terapung -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                <!-- Portal 1 -->
+                <button onclick="openPortal(0)" id="portal-btn-0" class="portal-card glass-panel glass-card-hover rounded-3xl p-6 text-center flex flex-col items-center justify-between border-2 border-cyan-400/40 cursor-pointer relative overflow-hidden">
+                    <div class="w-24 h-24 relative flex items-center justify-center mb-4">
+                        <div class="absolute inset-0 rounded-full border-2 border-dashed border-cyan-400 portal-ring"></div>
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-3xl shadow-lg shadow-cyan-500/40">
+                            🕌
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-cyan-300 uppercase tracking-wider">Portal 01</span>
+                        <h3 class="font-display font-bold text-lg text-white mt-1">Syarat Sah Solat</h3>
+                    </div>
+                    <span id="portal-badge-0" class="mt-4 px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-200 text-xs font-semibold">Tekan Buka Portal</span>
+                </button>
+
+                <!-- Portal 2 -->
+                <button onclick="openPortal(1)" id="portal-btn-1" class="portal-card glass-panel glass-card-hover rounded-3xl p-6 text-center flex flex-col items-center justify-between border-2 border-teal-400/40 cursor-pointer relative overflow-hidden">
+                    <div class="w-24 h-24 relative flex items-center justify-center mb-4">
+                        <div class="absolute inset-0 rounded-full border-2 border-dashed border-teal-400 portal-ring-reverse"></div>
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-teal-400 to-emerald-600 flex items-center justify-center text-3xl shadow-lg shadow-teal-500/40">
+                            💧
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-teal-300 uppercase tracking-wider">Portal 02</span>
+                        <h3 class="font-display font-bold text-lg text-white mt-1">Membersihkan Diri Daripada Hadas Kecil</h3>
+                    </div>
+                    <span id="portal-badge-1" class="mt-4 px-3 py-1 rounded-full bg-teal-500/20 text-teal-200 text-xs font-semibold">Tekan Buka Portal</span>
+                </button>
+
+                <!-- Portal 3 -->
+                <button onclick="openPortal(2)" id="portal-btn-2" class="portal-card glass-panel glass-card-hover rounded-3xl p-6 text-center flex flex-col items-center justify-between border-2 border-amber-400/40 cursor-pointer relative overflow-hidden">
+                    <div class="w-24 h-24 relative flex items-center justify-center mb-4">
+                        <div class="absolute inset-0 rounded-full border-2 border-dashed border-amber-400 portal-ring"></div>
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-3xl shadow-lg shadow-amber-500/40">
+                            🤲
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">Portal 03</span>
+                        <h3 class="font-display font-bold text-lg text-white mt-1">Menyempurnakan Persediaan Untuk Beribadah</h3>
+                    </div>
+                    <span id="portal-badge-2" class="mt-4 px-3 py-1 rounded-full bg-amber-500/20 text-amber-200 text-xs font-semibold">Tekan Buka Portal</span>
+                </button>
+
+                <!-- Portal 4 -->
+                <button onclick="openPortal(3)" id="portal-btn-3" class="portal-card glass-panel glass-card-hover rounded-3xl p-6 text-center flex flex-col items-center justify-between border-2 border-sky-400/40 cursor-pointer relative overflow-hidden">
+                    <div class="w-24 h-24 relative flex items-center justify-center mb-4">
+                        <div class="absolute inset-0 rounded-full border-2 border-dashed border-sky-400 portal-ring-reverse"></div>
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-500 flex items-center justify-center text-3xl shadow-lg shadow-sky-500/40">
+                            ✨
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-sky-300 uppercase tracking-wider">Portal 04</span>
+                        <h3 class="font-display font-bold text-lg text-white mt-1">Mendidik Diri Menjaga Kebersihan</h3>
+                    </div>
+                    <span id="portal-badge-3" class="mt-4 px-3 py-1 rounded-full bg-sky-500/20 text-sky-200 text-xs font-semibold">Tekan Buka Portal</span>
+                </button>
+            </div>
+
+            <!-- Panel Paparan Utama Portal Aktif -->
+            <div id="portal-viewer" class="glass-panel rounded-3xl p-6 sm:p-10 border-2 border-cyan-400/50 transition-all duration-500">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Visual Ilustrasi SVG Khas Mengikut Portal -->
+                    <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                        <div id="portal-visual-container" class="w-full max-w-xs aspect-square rounded-3xl bg-slate-900/70 border border-cyan-400/30 p-4 flex items-center justify-center shadow-inner">
+                            <!-- Diisi secara dinamik oleh JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Penerangan & Dialog AQUA -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span id="portal-tag" class="px-3.5 py-1 rounded-full bg-cyan-500/25 border border-cyan-400/40 font-display font-bold text-xs text-cyan-300 uppercase">
+                                PORTAL 01 / 04
+                            </span>
+                            <span class="text-xs text-cyan-300/80 font-medium">Kepentingan Wuduk</span>
+                        </div>
+
+                        <h3 id="portal-title" class="font-display font-bold text-2xl sm:text-4xl text-amber-300">
+                            1. SYARAT SAH SOLAT
+                        </h3>
+
+                        <p id="portal-desc" class="text-base sm:text-lg text-white leading-relaxed bg-slate-950/40 p-5 rounded-2xl border border-cyan-500/20">
+                            Wuduk merupakan salah satu syarat sah solat bagi orang yang berhadas kecil. Oleh itu, seseorang perlu mempunyai wuduk sebelum menunaikan solat fardu atau solat sunat yang mensyaratkannya.
+                        </p>
+
+                        <!-- Ulasan Ringkas AQUA -->
+                        <div class="flex items-start gap-3 p-4 rounded-2xl bg-cyan-950/60 border border-cyan-400/30">
+                            <span class="text-2xl">💧</span>
+                            <div>
+                                <span class="font-display font-bold text-xs text-cyan-300 uppercase block">Kata AQUA:</span>
+                                <p id="portal-aqua-note" class="text-sm sm:text-base text-cyan-100">
+                                    "Tanpa wuduk bagi orang yang berhadas kecil, solat kita tidak sah. Sebab itulah wuduk sangat penting sebelum bersolat!"
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Butang Kawalan Portal Seterusnya -->
+                        <div class="pt-2 flex flex-wrap items-center justify-between gap-4">
+                            <div class="flex gap-2">
+                                <span id="dot-0" class="w-3 h-3 rounded-full bg-cyan-400"></span>
+                                <span id="dot-1" class="w-3 h-3 rounded-full bg-slate-600"></span>
+                                <span id="dot-2" class="w-3 h-3 rounded-full bg-slate-600"></span>
+                                <span id="dot-3" class="w-3 h-3 rounded-full bg-slate-600"></span>
+                            </div>
+
+                            <button onclick="nextPortal()" class="btn-game px-6 py-3 rounded-xl font-display font-bold text-sm sm:text-base text-white flex items-center gap-2 cursor-pointer">
+                                <span>Portal Seterusnya</span>
+                                <span>➔</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- BAHAGIAN D: ZON PENGUKUHAN – UJI MINDA! (KUIZ INTERAKTIF) -->
+    <!-- ===================================================================== -->
+    <section id="zon-kuiz" class="py-20 px-4 sm:px-6 relative">
+        <div class="max-w-4xl mx-auto">
+            <!-- Header Kuiz -->
+            <div class="text-center mb-10 space-y-3">
+                <span class="inline-block px-4 py-1.5 rounded-full bg-emerald-400/20 border border-emerald-400/40 font-display font-bold text-xs sm:text-sm text-emerald-300 tracking-wider uppercase">
+                    Zon Pengukuhan • Arena Cabaran
+                </span>
+                <h2 class="font-display font-bold text-3xl sm:text-5xl text-white">
+                    UJI MINDA!
+                </h2>
+                <p class="text-cyan-200/80 max-w-xl mx-auto text-sm sm:text-base">
+                    Jawab 5 soalan cabaran mengenai maksud dan kepentingan wuduk untuk membuktikan kamu layak menjadi <strong>Aqua Guardian</strong>!
+                </p>
+            </div>
+
+            <!-- Kontena Utama Kuiz -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-10 border-2 border-cyan-400/40 relative overflow-hidden">
+                <!-- Bar Status Kuiz (Soalan & Markah) -->
+                <div id="quiz-header" class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-cyan-500/20">
+                    <div class="flex items-center gap-3">
+                        <span id="quiz-q-number" class="px-4 py-1.5 rounded-xl bg-cyan-500/25 border border-cyan-400/40 font-display font-bold text-sm text-cyan-200">
+                            Soalan 1 / 5
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-amber-400/20 border border-amber-400/40">
+                        <span class="text-base">⭐</span>
+                        <span class="font-display font-bold text-sm text-amber-300">Markah: <span id="quiz-score">0</span> / 5</span>
+                    </div>
+                </div>
+
+                <!-- Kawasan Soalan & Pilihan -->
+                <div id="quiz-body" class="space-y-6">
+                    <h3 id="quiz-question" class="font-display font-bold text-xl sm:text-2xl text-white leading-snug">
+                        Memuatkan soalan...
+                    </h3>
+
+                    <!-- Grid 4 Pilihan Jawapan -->
+                    <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Dijana oleh JS -->
+                    </div>
+
+                    <!-- Kotak Maklum Balas Serta-Merta -->
+                    <div id="quiz-feedback" class="hidden rounded-2xl p-5 border transition-all">
+                        <div class="flex items-start gap-3">
+                            <span id="feedback-icon" class="text-2xl">🎉</span>
+                            <div class="space-y-1">
+                                <h4 id="feedback-title" class="font-display font-bold text-lg">Tahniah, Tepat Sekali!</h4>
+                                <p id="feedback-explanation" class="text-sm sm:text-base leading-relaxed"></p>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex justify-end">
+                            <button id="btn-next-question" onclick="nextQuestion()" class="btn-game px-6 py-2.5 rounded-xl font-display font-bold text-sm text-white cursor-pointer">
+                                Soalan Seterusnya ➔
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skrin Keputusan Akhir Kuiz (Tersembunyi sehingga tamat) -->
+                <div id="quiz-result" class="hidden text-center py-6 space-y-6">
+                    <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-amber-300 to-yellow-500 flex items-center justify-center text-5xl shadow-xl shadow-amber-500/30 animate-bounce">
+                        🏆
+                    </div>
+                    <div class="space-y-2">
+                        <h3 id="result-heading" class="font-display font-bold text-3xl text-amber-300">Syabas, Penjaga Air!</h3>
+                        <p id="result-summary" class="text-lg text-cyan-100">
+                            Kamu telah berjaya menjawab <strong class="text-white">5 daripada 5</strong> soalan dengan betul!
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-4 pt-2">
+                        <button onclick="resetQuiz()" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-400/40 font-display font-bold text-sm text-cyan-200 transition cursor-pointer">
+                            🔄 Cuba Lagi
+                        </button>
+                        <a href="#penutup" onclick="playVictorySound()" class="btn-gold px-7 py-3 rounded-xl font-display font-bold text-sm sm:text-base inline-flex items-center gap-2">
+                            <span>Tuntut Lencana Penutup</span>
+                            <span>🏅</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- BAHAGIAN E: PENUTUP MISI -->
+    <!-- ===================================================================== -->
+    <section id="penutup" class="py-20 px-4 sm:px-6 relative">
+        <div class="max-w-5xl mx-auto">
+            <div class="glass-panel rounded-[2rem] p-8 sm:p-12 border-2 border-amber-400/50 text-center relative overflow-hidden shadow-2xl">
+                <!-- Cahaya Latar Emas & Cyan -->
+                <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-amber-400/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                <span class="inline-block px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-400/50 font-display font-bold text-xs sm:text-sm text-amber-300 uppercase tracking-widest mb-4">
+                    Misi Selesai • Penghargaan Tertinggi
+                </span>
+
+                <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mb-8">
+                    TAHNIAH, PENJAGA KESUCIAN!
+                </h2>
+
+                <!-- Lencana Digital & Watak AQUA -->
+                <div class="flex flex-col md:flex-row items-center justify-center gap-8 mb-8">
+                    <!-- Lencana Digital 3D -->
+                    <div class="relative w-64 h-64 flex flex-col items-center justify-center p-6 rounded-3xl bg-gradient-to-b from-slate-900/90 to-blue-950/90 border-2 border-amber-400 shadow-[0_0_35px_rgba(255,215,0,0.25)] animate-float">
+                        <svg class="w-24 h-24 mb-2" viewBox="0 0 120 120" fill="none">
+                            <polygon points="60,8 75,38 108,43 84,66 90,99 60,83 30,99 36,66 12,43 45,38" fill="url(#goldCrown)" stroke="#ffffff" stroke-width="2"/>
+                            <path d="M60 36 C60 36, 76 55, 76 66 C76 75, 69 80, 60 80 C51 80, 44 75, 44 66 C44 55, 60 36, 60 36 Z" fill="#00f2fe"/>
+                        </svg>
+                        <span class="font-display font-bold text-xs uppercase tracking-widest text-amber-300">Lencana Digital Rasmi</span>
+                        <h3 class="font-display font-bold text-base text-white mt-1 leading-tight">
+                            Aqua Guardian – Pakar Maksud dan Kepentingan Wuduk
+                        </h3>
+                    </div>
+
+                    <!-- Ringkasan Pembelajaran & Ucapan AQUA -->
+                    <div class="flex-1 text-left space-y-4 max-w-lg">
+                        <div class="p-4 rounded-2xl bg-cyan-950/60 border border-cyan-400/30">
+                            <p class="text-sm sm:text-base text-cyan-100">
+                                <strong class="text-cyan-300 font-display">AQUA:</strong> "Syabas! Kamu telah berjaya menamatkan seluruh pengembaraan hari ini dengan cemerlang!"
+                            </p>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-slate-900/60 border border-cyan-500/20 space-y-2.5">
+                            <h4 class="font-display font-bold text-base text-amber-300">Ringkasan Ilmu Yang Telah Dipelajari:</h4>
+                            <ul class="space-y-2 text-sm text-cyan-100">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-cyan-400 font-bold">✓</span>
+                                    <span><strong>Maksud Bahasa:</strong> Bersih dan elok.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-cyan-400 font-bold">✓</span>
+                                    <span><strong>Maksud Istilah:</strong> Menggunakan air mutlak pada anggota tertentu yang dimulakan dengan niat, mengikut syarat-syarat tertentu.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-cyan-400 font-bold">✓</span>
+                                    <span><strong>4 Kepentingan Wuduk:</strong> Syarat sah solat, membersihkan diri daripada hadas kecil, menyempurnakan persediaan beribadah, dan mendidik diri menjaga kebersihan.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ayat Penutup Wajib -->
+                <blockquote class="max-w-3xl mx-auto p-6 rounded-2xl bg-gradient-to-r from-cyan-900/40 via-blue-900/40 to-cyan-900/40 border border-cyan-400/30 text-base sm:text-lg italic text-white font-medium mb-8 leading-relaxed">
+                    “Wuduk bukan sekadar amalan bersuci, malah menjadi persediaan penting bagi seorang Muslim untuk melaksanakan ibadah dengan sempurna. Teruskan menjaga kebersihan dan kesucian diri!”
+                </blockquote>
+
+                <!-- Butang Tindakan Penutup -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="#misi-1" onclick="playClickSound()" class="btn-game px-7 py-3.5 rounded-2xl font-display font-bold text-base text-white flex items-center gap-2">
+                        <span>📖</span>
+                        <span>ULANG KAJI SEMULA</span>
+                    </a>
+                    <a href="#hero" onclick="playClickSound()" class="px-7 py-3.5 rounded-2xl glass-panel hover:bg-cyan-900/50 border border-cyan-400/40 font-display font-bold text-base text-cyan-200 flex items-center gap-2 transition">
+                        <span>🏰</span>
+                        <span>KEMBALI KE MENU UTAMA</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Ringkas -->
+    <footer class="py-6 text-center text-xs text-cyan-300/60 border-t border-cyan-500/10">
+        <p>AQUA GUARDIAN: Misi Cahaya Suci • Modul Pembelajaran Interaktif Pendidikan Islam</p>
+    </footer>
+
+    <!-- Butang Terapung Kembali Ke Atas -->
+    <button id="btn-back-top" onclick="scrollToTop()" title="Kembali ke Atas" class="fixed bottom-5 right-5 z-40 w-12 h-12 rounded-2xl btn-game text-white flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 cursor-pointer">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/>
+        </svg>
+    </button>
+
+    <!-- ===================================================================== -->
+    <!-- LOGIK INTERAKTIF JAVASCRIPT, AUDIO TONE.JS & GRAFIK 3D THREE.JS -->
+    <!-- ===================================================================== -->
+    <script>
+        // ---------------------------------------------------------------------
+        // 1. SISTEM AUDIO INTERAKTIF & MUZIK LATAR (TONE.JS)
+        // ---------------------------------------------------------------------
+        let isMusicPlaying = false;
+        let isSfxEnabled = true;
+        let musicLoop = null;
+        let bgSynth = null;
+        let sfxSynth = null;
+        let lastSfxTime = 0;
+
+        // Fungsi pembantu untuk memastikan masa mula bunyi sentiasa meningkat (elak ralat Tone.js)
+        function getSafeSfxTime(offset = 0) {
+            const now = Tone.now() + offset;
+            if (now <= lastSfxTime) {
+                lastSfxTime += 0.05;
+            } else {
+                lastSfxTime = now;
+            }
+            return lastSfxTime;
+        }
+
+        // Inisialisasi synthesizer apabila pengguna berinteraksi buat kali pertama
+        async function initAudio() {
+            if (!bgSynth) {
+                await Tone.start();
+                // Synth lembut ala harpa/celesta untuk muzik latar tenang
+                bgSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.8, decay: 1.5, sustain: 0.4, release: 2.5 }
+                }).toDestination();
+                bgSynth.volume.value = -18;
+
+                // PolySynth untuk kesan bunyi interaktif (SFX) supaya not bertindih tidak menyebabkan ralat
+                sfxSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.02, decay: 0.2, sustain: 0.1, release: 0.4 }
+                }).toDestination();
+                sfxSynth.volume.value = -10;
+
+                // Melodi pentatonik tenang & ceria untuk pembelajaran
+                const notes = [
+                    ["C4", "E4", "G4"],
+                    ["A3", "C4", "E4"],
+                    ["F3", "A3", "C4"],
+                    ["G3", "B3", "D4"]
+                ];
+                let step = 0;
+                musicLoop = new Tone.Loop((time) => {
+                    bgSynth.triggerAttackRelease(notes[step % notes.length], "2n", time);
+                    step++;
+                }, "2n");
+            }
+        }
+
+        async function toggleMusic() {
+            await initAudio();
+            const icon = document.getElementById('music-icon');
+            const label = document.getElementById('music-label');
+
+            if (!isMusicPlaying) {
+                Tone.Transport.start();
+                musicLoop.start(0);
+                isMusicPlaying = true;
+                icon.textContent = "🎵";
+                if (label) label.textContent = "Muzik: Aktif";
+            } else {
+                musicLoop.stop();
+                isMusicPlaying = false;
+                icon.textContent = "🔇";
+                if (label) label.textContent = "Muzik: Mati";
+            }
+        }
+
+        function toggleSFX() {
+            isSfxEnabled = !isSfxEnabled;
+            const icon = document.getElementById('sfx-icon');
+            icon.textContent = isSfxEnabled ? "🔊" : "🔈";
+        }
+
+        async function playClickSound() {
+            if (!isSfxEnabled) return;
+            await initAudio();
+            sfxSynth.triggerAttackRelease("C5", "16n", getSafeSfxTime());
+        }
+
+        async function playSuccessSound() {
+            if (!isSfxEnabled) return;
+            await initAudio();
+            sfxSynth.triggerAttackRelease("C5", "16n", getSafeSfxTime());
+            sfxSynth.triggerAttackRelease("E5", "16n", getSafeSfxTime(0.1));
+            sfxSynth.triggerAttackRelease("G5", "8n", getSafeSfxTime(0.2));
+        }
+
+        async function playErrorSound() {
+            if (!isSfxEnabled) return;
+            await initAudio();
+            sfxSynth.triggerAttackRelease("E4", "16n", getSafeSfxTime());
+            sfxSynth.triggerAttackRelease("C4", "8n", getSafeSfxTime(0.12));
+        }
+
+        async function playVictorySound() {
+            if (!isSfxEnabled) return;
+            await initAudio();
+            sfxSynth.triggerAttackRelease("C5", "16n", getSafeSfxTime());
+            sfxSynth.triggerAttackRelease("E5", "16n", getSafeSfxTime(0.1));
+            sfxSynth.triggerAttackRelease("G5", "16n", getSafeSfxTime(0.2));
+            sfxSynth.triggerAttackRelease("C6", "4n", getSafeSfxTime(0.3));
+        }
+
+        async function playSuccessSound() {
+            if (!isSfxEnabled) return;
+            await initAudio();
+            const now = Tone.now();
+            sfxSynth.triggerAttackRelease("C5", "16n", now);
+            sfxSynth.triggerAttackRelease("E5", "16n", now + 0.1);
+            sfxSynth.triggerAttackRelease("G5", "8n", now + 0.2);
+        }
+
+        async function playErrorSound() {
+            if (!isSfxEnabled) return;
+            await initAudio();
+            const now = Tone.now();
+            sfxSynth.triggerAttackRelease("E4", "16n", now);
+            sfxSynth.triggerAttackRelease("C4", "8n", now + 0.12);
+        }
+
+        async function playVictorySound() {
+            if (!isSfxEnabled) return;
+            await initAudio();
+            const now = Tone.now();
+            sfxSynth.triggerAttackRelease("C5", "16n", now);
+            sfxSynth.triggerAttackRelease("E5", "16n", now + 0.1);
+            sfxSynth.triggerAttackRelease("G5", "16n", now + 0.2);
+            sfxSynth.triggerAttackRelease("C6", "4n", now + 0.3);
+        }
+
+        // ---------------------------------------------------------------------
+        // 2. PENJEJAK KEMAJUAN PEMBELAJARAN (PROGRESS BAR)
+        // ---------------------------------------------------------------------
+        const progressState = {
+            started: false,
+            cardBahasa: false,
+            cardIstilah: false,
+            portalsVisited: [true, false, false, false], // Portal 1 dipaparkan awal
+            quizCompleted: false
+        };
+
+        function updateProgress() {
+            let points = 0;
+            const totalPoints = 8; // 1 mula + 2 kad + 4 portal + 1 kuiz
+
+            if (progressState.started) points += 1;
+            if (progressState.cardBahasa) points += 1;
+            if (progressState.cardIstilah) points += 1;
+            progressState.portalsVisited.forEach(v => { if (v) points += 1; });
+            if (progressState.quizCompleted) points += 1;
+
+            const percent = Math.min(100, Math.round((points / totalPoints) * 100));
+            const bar = document.getElementById('progress-bar');
+            const txt = document.getElementById('progress-text');
+            if (bar) bar.style.width = percent + '%';
+            if (txt) txt.textContent = percent + '%';
+        }
+
+        function startAdventure() {
+            playSuccessSound();
+            progressState.started = true;
+            updateProgress();
+            document.getElementById('misi-1').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scrollToTop() {
+            playClickSound();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Tunjukkan butang kembali ke atas apabila skrol ke bawah
+        window.addEventListener('scroll', () => {
+            const btnTop = document.getElementById('btn-back-top');
+            if (window.scrollY > 400) {
+                btnTop.classList.remove('opacity-0', 'pointer-events-none');
+            } else {
+                btnTop.classList.add('opacity-0', 'pointer-events-none');
+            }
+        });
+
+        // ---------------------------------------------------------------------
+        // 3. INTERAKSI MISI 1: FLIP CARD & KATA KUNCI
+        // ---------------------------------------------------------------------
+        function flipMisi1Card(type) {
+            playClickSound();
+            const card = document.getElementById(`card-${type}`);
+            card.classList.toggle('flipped');
+
+            if (type === 'bahasa') progressState.cardBahasa = true;
+            if (type === 'istilah') progressState.cardIstilah = true;
+            updateProgress();
+
+            const dialog = document.getElementById('aqua-misi1-dialog');
+            if (progressState.cardBahasa && progressState.cardIstilah) {
+                dialog.innerHTML = `<span class="text-amber-300 font-bold">"Sekarang kamu sudah tahu apa itu wuduk!"</span> Jom teruskan ke Misi 2 untuk melihat kepentingannya.`;
+            } else if (type === 'bahasa') {
+                dialog.textContent = `"Bagus! Dari segi bahasa, wuduk bermaksud bersih dan elok. Sekarang cuba tekan Kad Hologram 02 pula!"`;
+            } else {
+                dialog.textContent = `"Hebat! Tekan juga kata kunci berwarna pada Kad 02 untuk memahami maksudnya dengan lebih jelas."`;
+            }
+        }
+
+        function showKeywordInfo(key) {
+            playClickSound();
+            const display = document.getElementById('keyword-display');
+            const infoMap = {
+                air: {
+                    title: "💧 Air Mutlak",
+                    desc: "Air yang suci lagi menyucikan seperti air paip, air hujan, air sungai dan air laut yang kekal sifat asalnya."
+                },
+                anggota: {
+                    title: "🤲 Anggota Tertentu",
+                    desc: "Anggota badan yang telah ditetapkan oleh syarak untuk dibasuh atau disapu ketika berwuduk."
+                },
+                niat: {
+                    title: "💖 Niat",
+                    desc: "Tujuan di dalam hati untuk berwuduk kerana Allah SWT ketika memulakan wuduk."
+                }
+            };
+
+            const item = infoMap[key];
+            display.innerHTML = `
+                <h5 class="font-display font-bold text-base text-amber-300 mb-1">${item.title}</h5>
+                <p class="text-xs sm:text-sm text-white leading-relaxed">${item.desc}</p>
+            `;
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. INTERAKSI MISI 2: EMPAT PORTAL TERAPUNG
+        // ---------------------------------------------------------------------
+        const portalsData = [
+            {
+                tag: "PORTAL 01 / 04",
+                title: "1. SYARAT SAH SOLAT",
+                desc: "Wuduk merupakan salah satu syarat sah solat bagi orang yang berhadas kecil. Oleh itu, seseorang perlu mempunyai wuduk sebelum menunaikan solat fardu atau solat sunat yang mensyaratkannya.",
+                aqua: "Tanpa wuduk bagi orang yang berhadas kecil, solat kita tidak sah. Sebab itulah wuduk sangat penting sebelum bersolat!",
+                svg: `
+                <svg class="w-48 h-48" viewBox="0 0 200 200" fill="none">
+                    <!-- Mihrab & Ruang Solat Tenang -->
+                    <path d="M45 170 V85 Q100 25 155 85 V170 Z" fill="#0f294a" stroke="#00f2fe" stroke-width="3"/>
+                    <!-- Sejadah -->
+                    <rect x="65" y="135" width="70" height="35" rx="6" fill="#0284c7" stroke="#ffd700" stroke-width="2"/>
+                    <!-- Kanak-kanak Muslim Bersedia Solat (Ilustrasi Sopan) -->
+                    <circle cx="100" cy="88" r="18" fill="#fde68a"/>
+                    <path d="M84 82 Q100 68 116 82" fill="#ffffff"/> <!-- Kopiah Putih -->
+                    <path d="M74 142 C74 115, 126 115, 126 142 Z" fill="#f8fafc"/> <!-- Baju Melayu Putih Bersih -->
+                    <circle cx="94" cy="88" r="2" fill="#0f172a"/>
+                    <circle cx="106" cy="88" r="2" fill="#0f172a"/>
+                    <path d="M96 95 Q100 99 104 95" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Cahaya Keberkatan -->
+                    <circle cx="100" cy="45" r="8" fill="#ffd700" fill-opacity="0.8"/>
+                </svg>`
+            },
+            {
+                tag: "PORTAL 02 / 04",
+                title: "2. MEMBERSIHKAN DIRI DARIPADA HADAS KECIL",
+                desc: "Wuduk merupakan cara bersuci daripada hadas kecil supaya seseorang berada dalam keadaan suci untuk melaksanakan ibadah tertentu yang mensyaratkan taharah.",
+                aqua: "Apabila kita berhadas kecil, wuduk menyucikan diri kita semula supaya bersedia melakukan ibadah yang memerlukan taharah!",
+                svg: `
+                <svg class="w-48 h-48" viewBox="0 0 200 200" fill="none">
+                    <!-- Gelung Air Jernih Mengelilingi Cahaya -->
+                    <circle cx="100" cy="100" r="68" stroke="#00f2fe" stroke-width="4" stroke-dasharray="12 8"/>
+                    <circle cx="100" cy="100" r="50" fill="#0284c7" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2"/>
+                    <!-- Simbol Cahaya Suci di Tengah -->
+                    <polygon points="100,48 112,88 152,100 112,112 100,152 88,112 48,100 88,88" fill="#ffd700"/>
+                    <circle cx="100" cy="100" r="14" fill="#ffffff"/>
+                    <!-- Titisan Air Sekeliling -->
+                    <circle cx="100" cy="24" r="6" fill="#00f2fe"/>
+                    <circle cx="176" cy="100" r="6" fill="#00f2fe"/>
+                    <circle cx="100" cy="176" r="6" fill="#00f2fe"/>
+                    <circle cx="24" cy="100" r="6" fill="#00f2fe"/>
+                </svg>`
+            },
+            {
+                tag: "PORTAL 03 / 04",
+                title: "3. MENYEMPURNAKAN PERSEDIAAN UNTUK BERIBADAH",
+                desc: "Wuduk membantu seseorang membuat persediaan sebelum melaksanakan ibadah seperti solat dengan memastikan dirinya berada dalam keadaan suci.",
+                aqua: "Sebelum menghadap Allah SWT dalam ibadah, berwuduk membuatkan diri kita tenang, fokus dan bersedia sepenuhnya!",
+                svg: `
+                <svg class="w-48 h-48" viewBox="0 0 200 200" fill="none">
+                    <!-- Latar Aura Tenang -->
+                    <circle cx="100" cy="100" r="72" fill="#0f294a" stroke="#fbbf24" stroke-width="2.5"/>
+                    <!-- Kanak-kanak Muslim Tenang & Tersenyum -->
+                    <circle cx="100" cy="84" r="22" fill="#fde68a"/>
+                    <path d="M80 76 Q100 58 120 76" fill="#38bdf8"/>
+                    <path d="M68 152 C68 116, 132 116, 132 152 Z" fill="#0ea5e9"/>
+                    <circle cx="92" cy="84" r="2.5" fill="#0f172a"/>
+                    <circle cx="108" cy="84" r="2.5" fill="#0f172a"/>
+                    <path d="M94 93 Q100 98 106 93" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- Bintang Ketenangan -->
+                    <path d="M46 56 L49 63 L56 66 L49 69 L46 76 L43 69 L36 66 L43 63 Z" fill="#ffd700"/>
+                    <path d="M154 56 L157 63 L164 66 L157 69 L154 76 L151 69 L144 66 L151 63 Z" fill="#ffd700"/>
+                </svg>`
+            },
+            {
+                tag: "PORTAL 04 / 04",
+                title: "4. MENDIDIK DIRI MENJAGA KEBERSIHAN",
+                desc: "Amalan berwuduk mendidik umat Islam supaya sentiasa mengambil berat tentang kebersihan anggota badan dan menjadikan kebersihan sebagai sebahagian daripada kehidupan seharian.",
+                aqua: "Orang yang rajin berwuduk akan sentiasa kelihatan bersih, segar dan ceria setiap hari!",
+                svg: `
+                <svg class="w-48 h-48" viewBox="0 0 200 200" fill="none">
+                    <!-- Persekitaran Segar & Ceria -->
+                    <circle cx="100" cy="100" r="72" fill="#064e3b" fill-opacity="0.4" stroke="#34d399" stroke-width="2.5"/>
+                    <!-- Percikan Air Segar -->
+                    <path d="M55 120 Q80 95 100 120 T145 120" stroke="#00f2fe" stroke-width="5" stroke-linecap="round" fill="none"/>
+                    <path d="M65 138 Q85 118 100 138 T135 138" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" fill="none"/>
+                    <!-- Simbol Kilauan Bersih & Sihat -->
+                    <circle cx="100" cy="76" r="24" fill="#38bdf8" fill-opacity="0.3" stroke="#00f2fe" stroke-width="2"/>
+                    <path d="M100 54 L105 70 L121 75 L105 80 L100 96 L95 80 L79 75 L95 70 Z" fill="#ffffff"/>
+                    <circle cx="62" cy="68" r="5" fill="#ffd700"/>
+                    <circle cx="138" cy="68" r="5" fill="#ffd700"/>
+                </svg>`
+            }
+        ];
+
+        let currentPortalIdx = 0;
+
+        function openPortal(index) {
+            playClickSound();
+            currentPortalIdx = index;
+            progressState.portalsVisited[index] = true;
+            updateProgress();
+
+            const data = portalsData[index];
+            document.getElementById('portal-tag').textContent = data.tag;
+            document.getElementById('portal-title').textContent = data.title;
+            document.getElementById('portal-desc').textContent = data.desc;
+            document.getElementById('portal-aqua-note').textContent = `"${data.aqua}"`;
+            document.getElementById('portal-visual-container').innerHTML = data.svg;
+
+            // Kemas kini penunjuk aktif pada kad portal & titik
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`portal-btn-${i}`);
+                const badge = document.getElementById(`portal-badge-${i}`);
+                const dot = document.getElementById(`dot-${i}`);
+
+                if (i === index) {
+                    btn.classList.add('ring-4', 'ring-amber-400/70', 'scale-[1.02]');
+                    badge.textContent = "Sedang Dibuka ✨";
+                    dot.className = "w-6 h-3 rounded-full bg-amber-400 transition-all";
+                } else {
+                    btn.classList.remove('ring-4', 'ring-amber-400/70', 'scale-[1.02]');
+                    badge.textContent = progressState.portalsVisited[i] ? "Telah Diterokai ✓" : "Tekan Buka Portal";
+                    dot.className = "w-3 h-3 rounded-full bg-slate-600 transition-all";
+                }
+            }
+        }
+
+        function nextPortal() {
+            const nextIdx = (currentPortalIdx + 1) % portalsData.length;
+            openPortal(nextIdx);
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. ZON PENGUKUHAN: KUIZ INTERAKTIF (5 SOALAN TEPAT SKOP)
+        // ---------------------------------------------------------------------
+        const quizQuestions = [
+            {
+                q: "1. Apakah maksud wuduk dari segi bahasa?",
+                options: [
+                    "Bersih dan elok",
+                    "Kuat dan pantas",
+                    "Sabar dan tenang",
+                    "Tinggi dan luas"
+                ],
+                correct: 0,
+                explanation: "Dari segi bahasa, wuduk bermaksud bersih dan elok."
+            },
+            {
+                q: "2. Apakah maksud wuduk dari segi istilah?",
+                options: [
+                    "Mandi seluruh badan menggunakan air mutlak pada waktu pagi",
+                    "Perbuatan menggunakan air mutlak pada anggota tertentu yang dimulakan dengan niat, mengikut syarat-syarat tertentu",
+                    "Membasuh pakaian yang terkena kotoran sebelum masuk ke masjid",
+                    "Menyapu debu tanah yang bersih ke muka dan kedua-dua tangan"
+                ],
+                correct: 1,
+                explanation: "Dari segi istilah, wuduk ialah perbuatan menggunakan air mutlak pada anggota tertentu yang dimulakan dengan niat, mengikut syarat-syarat tertentu."
+            },
+            {
+                q: "3. Mengapakah wuduk penting sebelum seseorang menunaikan solat?",
+                options: [
+                    "Kerana wuduk merupakan salah satu syarat sah solat bagi orang yang berhadas kecil",
+                    "Kerana wuduk hanya dilakukan apabila cuaca panas sahaja",
+                    "Kerana wuduk menggantikan bacaan dalam solat",
+                    "Kerana wuduk menjadikan seseorang tidak perlu menutup aurat"
+                ],
+                correct: 0,
+                explanation: "Wuduk ialah salah satu syarat sah solat bagi orang yang berhadas kecil. Tanpa wuduk, solat tersebut tidak sah."
+            },
+            {
+                q: "4. Bagaimanakah cara seseorang bersuci daripada hadas kecil untuk melaksanakan ibadah yang mensyaratkan taharah?",
+                options: [
+                    "Dengan memakai pakaian baharu sahaja",
+                    "Dengan berwuduk menggunakan air mutlak",
+                    "Dengan membaca buku cerita sebelum tidur",
+                    "Dengan berehat di dalam bilik yang bersih"
+                ],
+                correct: 1,
+                explanation: "Wuduk merupakan cara bersuci daripada hadas kecil supaya seseorang berada dalam keadaan suci untuk beribadah."
+            },
+            {
+                q: "5. Selain menjadi persediaan sebelum beribadah, apakah nilai murni yang dididik melalui amalan berwuduk?",
+                options: [
+                    "Mendidik diri sentiasa menjaga kebersihan anggota badan dalam kehidupan seharian",
+                    "Mendidik diri supaya suka membazirkan air",
+                    "Mendidik diri supaya tidur lebih awal setiap malam",
+                    "Mendidik diri menjadi pelari yang paling pantas"
+                ],
+                correct: 0,
+                explanation: "Amalan berwuduk mendidik umat Islam agar sentiasa mengambil berat tentang kebersihan diri setiap hari."
+            }
+        ];
+
+        let currentQIndex = 0;
+        let score = 0;
+        let questionAnswered = false;
+
+        function renderQuestion() {
+            questionAnswered = false;
+            const item = quizQuestions[currentQIndex];
+            document.getElementById('quiz-q-number').textContent = `Soalan ${currentQIndex + 1} / ${quizQuestions.length}`;
+            document.getElementById('quiz-score').textContent = score;
+            document.getElementById('quiz-question').textContent = item.q;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            item.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "quiz-opt-btn p-4 sm:p-5 rounded-2xl bg-slate-900/75 hover:bg-cyan-900/50 border-2 border-cyan-500/30 hover:border-cyan-400 text-left flex items-start gap-3.5 transition-all cursor-pointer";
+                btn.onclick = () => selectAnswer(idx, btn);
+                btn.innerHTML = `
+                    <span class="w-8 h-8 shrink-0 rounded-xl bg-cyan-500/20 border border-cyan-400/40 font-display font-bold text-sm text-cyan-300 flex items-center justify-center">
+                        ${letters[idx]}
+                    </span>
+                    <span class="text-sm sm:text-base text-white font-medium leading-snug pt-1">${optText}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIdx, selectedBtn) {
+            if (questionAnswered) return;
+            questionAnswered = true;
+
+            const item = quizQuestions[currentQIndex];
+            const allBtns = document.querySelectorAll('.quiz-opt-btn');
+            const feedbackBox = document.getElementById('quiz-feedback');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackExp = document.getElementById('feedback-explanation');
+            const nextBtn = document.getElementById('btn-next-question');
+
+            // Nyahaktifkan klik seterusnya pada pilihan
+            allBtns.forEach((btn, idx) => {
+                btn.classList.remove('cursor-pointer', 'hover:bg-cyan-900/50');
+                if (idx === item.correct) {
+                    btn.classList.remove('border-cyan-500/30', 'bg-slate-900/75');
+                    btn.classList.add('border-emerald-400', 'bg-emerald-950/70');
+                }
+            });
+
+            if (selectedIdx === item.correct) {
+                score++;
+                document.getElementById('quiz-score').textContent = score;
+                playSuccessSound();
+
+                feedbackBox.className = "rounded-2xl p-5 border-2 border-emerald-400/60 bg-emerald-950/60 text-emerald-100 mt-4";
+                feedbackIcon.textContent = "🌟";
+                feedbackTitle.textContent = "Tahniah! Jawapan Kamu Tepat!";
+                feedbackTitle.className = "font-display font-bold text-lg text-emerald-300";
+                feedbackExp.textContent = item.explanation;
+            } else {
+                playErrorSound();
+                selectedBtn.classList.remove('border-cyan-500/30', 'bg-slate-900/75');
+                selectedBtn.classList.add('border-rose-400', 'bg-rose-950/70');
+
+                feedbackBox.className = "rounded-2xl p-5 border-2 border-amber-400/60 bg-amber-950/50 text-amber-100 mt-4";
+                feedbackIcon.textContent = "💡";
+                feedbackTitle.textContent = "Hampir Tepat! Mari Belajar:";
+                feedbackTitle.className = "font-display font-bold text-lg text-amber-300";
+                feedbackExp.textContent = item.explanation;
+            }
+
+            nextBtn.textContent = (currentQIndex === quizQuestions.length - 1) ? "Lihat Keputusan Akhir 🏆" : "Soalan Seterusnya ➔";
+            feedbackBox.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            playClickSound();
+            if (currentQIndex < quizQuestions.length - 1) {
+                currentQIndex++;
+                renderQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            playVictorySound();
+            progressState.quizCompleted = true;
+            updateProgress();
+
+            document.getElementById('quiz-header').classList.add('hidden');
+            document.getElementById('quiz-body').classList.add('hidden');
+            const resultDiv = document.getElementById('quiz-result');
+            resultDiv.classList.remove('hidden');
+
+            const heading = document.getElementById('result-heading');
+            const summary = document.getElementById('result-summary');
+
+            if (score === 5) {
+                heading.textContent = "Luar Biasa! Markah Penuh 5/5!";
+            } else if (score >= 3) {
+                heading.textContent = "Syabas, Penjaga Air!";
+            } else {
+                heading.textContent = "Usaha Yang Baik! Jom Cuba Lagi!";
+            }
+
+            summary.innerHTML = `Kamu berjaya menjawab <strong class="text-amber-300 text-xl">${score} daripada ${quizQuestions.length}</strong> soalan dengan betul!`;
+        }
+
+        function resetQuiz() {
+            playClickSound();
+            currentQIndex = 0;
+            score = 0;
+            document.getElementById('quiz-header').classList.remove('hidden');
+            document.getElementById('quiz-body').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            renderQuestion();
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. DUNIA LATAR BELAKANG 3D KRISTAL & PARTIKEL AIR (THREE.JS)
+        // ---------------------------------------------------------------------
+        function initThreeBackground() {
+            const canvas = document.getElementById('bg-canvas');
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x041527, 0.035);
+
+            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.z = 22;
+
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Pencahayaan Cinematic
+            const ambientLight = new THREE.AmbientLight(0x00f2fe, 0.6);
+            scene.add(ambientLight);
+
+            const pointLight1 = new THREE.PointLight(0x00f2fe, 2, 50);
+            pointLight1.position.set(10, 12, 10);
+            scene.add(pointLight1);
+
+            const pointLight2 = new THREE.PointLight(0xffd700, 1.4, 50);
+            pointLight2.position.set(-12, -8, 8);
+            scene.add(pointLight2);
+
+            // Kristal Biru Terapung
+            const crystals = [];
+            const crystalGeo = new THREE.OctahedronGeometry(0.8, 0);
+            const crystalMat = new THREE.MeshPhongMaterial({
+                color: 0x00f2fe,
+                emissive: 0x0284c7,
+                emissiveIntensity: 0.4,
+                shininess: 100,
+                transparent: true,
+                opacity: 0.65
+            });
+
+            for (let i = 0; i < 18; i++) {
+                const mesh = new THREE.Mesh(crystalGeo, crystalMat);
+                mesh.position.set(
+                    (Math.random() - 0.5) * 42,
+                    (Math.random() - 0.5) * 28,
+                    (Math.random() - 0.5) * 18 - 4
+                );
+                const scale = Math.random() * 0.9 + 0.35;
+                mesh.scale.set(scale, scale * 1.6, scale);
+                mesh.userData = {
+                    rotSpeedX: (Math.random() - 0.5) * 0.01,
+                    rotSpeedY: (Math.random() - 0.5) * 0.015,
+                    floatOffset: Math.random() * Math.PI * 2,
+                    baseY: mesh.position.y
+                };
+                scene.add(mesh);
+                crystals.push(mesh);
+            }
+
+            // Partikel Bercahaya (Titisan Cahaya Suci)
+            const particleCount = 160;
+            const particleGeo = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+
+            for (let i = 0; i < particleCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 50;
+                positions[i + 1] = (Math.random() - 0.5) * 35;
+                positions[i + 2] = (Math.random() - 0.5) * 25;
+            }
+            particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+            const particleMat = new THREE.PointsMaterial({
+                color: 0x7dd3fc,
+                size: 0.18,
+                transparent: true,
+                opacity: 0.75
+            });
+            const particles = new THREE.Points(particleGeo, particleMat);
+            scene.add(particles);
+
+            // Interaksi Gerakan Tetikus Lembut pada Kamera
+            let mouseX = 0;
+            let mouseY = 0;
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+                mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+            });
+
+            // Responsif Saiz Skrin
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            // Gelung Animasi
+            const clock = new THREE.Clock();
+            function animate() {
+                requestAnimationFrame(animate);
+                const elapsed = clock.getElapsedTime();
+
+                crystals.forEach(c => {
+                    c.rotation.x += c.userData.rotSpeedX;
+                    c.rotation.y += c.userData.rotSpeedY;
+                    c.position.y = c.userData.baseY + Math.sin(elapsed * 1.2 + c.userData.floatOffset) * 0.6;
+                });
+
+                particles.rotation.y = elapsed * 0.03;
+                particles.position.y = Math.sin(elapsed * 0.4) * 0.5;
+
+                camera.position.x += (mouseX * 1.5 - camera.position.x) * 0.04;
+                camera.position.y += (-mouseY * 1.2 - camera.position.y) * 0.04;
+                camera.lookAt(scene.position);
+
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        // Mulakan semua komponen setelah laman dimuatkan sepenuhnya
+        window.onload = function () {
+            initThreeBackground();
+            openPortal(0);
+            renderQuestion();
+            updateProgress();
+        };
+    </script>
+</body>
+</html>
